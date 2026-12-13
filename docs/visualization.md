@@ -24,11 +24,25 @@ python -m venv .venv
 
 | Question | Script | Default channels |
 |---|---|---|
+| How do scalp amplitudes change during each cue? | [replay.py](../data_visualization/replay.py) | C3 and C4 traces, all 64 scalp channels |
 | When did each cue occur? | [time_series.py](../data_visualization/time_series.py) | All 64 |
 | Which frequencies carry the most power across the run? | [psd.py](../data_visualization/psd.py) | All 64 plus their mean |
 | How does power change with imagined hand movement? | `psd.py --events` | C3 and C4 |
 
 Both scripts require a recording ID or an EDF path. Add `--channel C3` or `-c C3` for a single electrode. Names are case-insensitive. Keep the original run suffix in filenames so the scripts can interpret the events.
+
+## Replay a recording
+
+```powershell
+python data_visualization/replay.py S001R04
+python data_visualization/replay.py S001R04 -c C3
+```
+
+Playback runs at recording speed. The top plot shows the last eight seconds with the newest samples on the right. Press **Space** to pause or resume, **← / →** to jump five seconds, or **Home** to return to the start. Space replays a finished recording.
+
+The hands follow the annotations. Red indicates a left fist and green a right fist. Both close for a both-fists cue. Both remain open during rest, baseline, and foot cues. The header distinguishes movement from imagery. The hands represent the instructed task, not a prediction or a measurement of finger motion.
+
+The head shows schematic electrode positions with the nose at the top. Each cloud grows and shifts from blue toward pink as the channel's recent amplitude increases. The measure is RMS voltage after subtracting the mean of the trailing half-second window. Each electrode uses its own 10th and 95th percentiles across the recording as the color limits. Compare changes over time within an electrode. Equal colors on two electrodes can represent different voltages. Eye movements, muscle activity, and other artifacts can also increase the glow.
 
 ## View voltage over time
 
