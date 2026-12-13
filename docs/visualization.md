@@ -29,7 +29,18 @@ python -m venv .venv
 | Which frequencies carry the most power across the run? | [psd.py](../data_visualization/psd.py) | All 64 plus their mean |
 | How does power change with imagined hand movement? | `psd.py --events` | C3 and C4 |
 
-Both scripts require a recording ID or an EDF path. Add `--channel C3` or `-c C3` for a single electrode. Names are case-insensitive. Keep the original run suffix in filenames so the scripts can interpret the events.
+## Select channels
+
+All three scripts take a recording ID or EDF path first. Keep the run suffix in filenames so the scripts can interpret events. Follow `-c` or `--channel` with one or more names separated by spaces. Use the flag once and leave out commas. Omit it for the defaults above.
+
+```powershell
+python data_visualization/replay.py S001R04 -c C3 C4 Cz FC3 FC4
+python data_visualization/time_series.py S001R04 --channel C3 C4 Cz
+python data_visualization/psd.py S001R04 -c C3 C4 Cz
+python data_visualization/psd.py S001R04 --events -c C3 C4 Cz
+```
+
+Names are case-insensitive. The scripts ignore trailing periods and keep the first occurrence of each electrode in the order given. In replay, the selection changes only the scrolling traces. The scalp map always shows all 64 electrodes.
 
 ## Replay a recording
 
@@ -53,7 +64,7 @@ python data_visualization/time_series.py eegdata/S001/S001R04.edf -c C3
 
 The horizontal axis shows seconds from the beginning of the recording. Shaded spans follow the actual annotation durations. Gray marks T0, blue marks T1, and orange marks T2. Read the legend for the selected run's task labels.
 
-The overview splits the electrodes into two columns. Each trace is centered on its own median and shifted vertically for readability. The title reports the spacing between rows in µV. Use the single-channel view to read voltage directly in µV.
+Up to 16 traces share one column. Larger selections split into two columns. In multi-channel views, each trace is centered on its own median and shifted vertically for readability. The title reports the spacing between rows in µV. Use the single-channel view to read voltage directly in µV.
 
 ## View the whole-run spectrum
 
@@ -64,7 +75,7 @@ python data_visualization/psd.py S001R04 --channel C4
 
 Power spectral density (PSD) shows how signal power is distributed across frequencies. The horizontal axis runs from zero to half the sampling rate, usually 80 Hz. The vertical axis uses a logarithmic scale in µV²/Hz. A higher curve at a given frequency means more power per Hz there.
 
-In the overview, faint blue curves represent individual electrodes and the orange curve is their average PSD. This view combines all conditions. The script uses Welch's method with four-second Hann windows, 50% overlap, and 0.25 Hz between frequency bins.
+In the 64-channel overview, faint blue curves represent individual electrodes and the orange curve is their average PSD. For a smaller group of two or more channels, the legend identifies each curve and a dashed black line shows the selected group's mean. This view combines all conditions. The script uses Welch's method with four-second Hann windows, 50% overlap, and 0.25 Hz between frequency bins.
 
 ## Compare rest and imagined hand movements
 
@@ -89,7 +100,7 @@ The script takes the first four seconds of each annotated interval and skips inc
 | Message or symptom | What to check |
 |---|---|
 | Cannot find EDF recording | Use the full ID, including leading zeros, or quote an EDF path containing spaces. |
-| Unknown channel | Choose one name from the list printed by the script. Omit `-c` to restore the default view. |
+| Unknown channel | Check each name against the printed list. Use spaces between names, as in `-c C3 C4`. |
 | No complete four-second trials | Inspect the annotation durations in the [Python example](dataset.md#inspect-a-file-in-python). The comparison needs at least one complete trial per condition. |
 | No plot window | Run in a local desktop terminal with an interactive Matplotlib backend. A headless backend such as Agg cannot open a window. |
 

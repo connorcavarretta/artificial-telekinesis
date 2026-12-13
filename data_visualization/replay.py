@@ -180,7 +180,7 @@ class Replay:
         task, self.labels = event_labels(name)
         data = raw.get_data(units="uV")
         self.level = amplitude(data, self.fs)
-        picks = [channel] if channel else ["C3", "C4"]
+        picks = [channel] if isinstance(channel, str) else channel or ["C3", "C4"]
         self.traces = data[[raw.ch_names.index(ch) for ch in picks]]
         self.fig = fig = plt.figure(figsize=(13, 8), facecolor="white")
         fig.canvas.manager.set_window_title(f"EEG replay | {name}")
@@ -195,9 +195,9 @@ class Replay:
         ax.spines["left"].set_color("#b3bec9")
         ax.tick_params(length=0, pad=6, labelsize=9)
         ax.set_ylim(*self.limits())
-        self.lines = [ax.plot([], [], lw=1, color=color, label=ch)[0]
-                      for ch, color in zip(picks, ("#174874", "#a0458d"))]
-        ax.legend(loc="upper left", ncol=2, framealpha=.92, edgecolor="none")
+        self.lines = [ax.plot([], [], lw=1, label=ch)[0] for ch in picks]
+        ax.legend(loc="upper left", ncol=min(10, len(picks)), fontsize=8,
+                  framealpha=.92, edgecolor="none")
         self.bands = []
         for start, end, code in self.events:
             label = self.labels.get(code)
@@ -285,12 +285,8 @@ class Replay:
 if __name__ == "__main__":
     parser = recording_parser(__doc__)
     args = parser.parse_args()
-    channel = args.channel.strip().rstrip(".").upper() if args.channel else None
-    args.channel = None  # Retain all scalp channels regardless of the trace selection.
-    name, raw = load_recording(parser, args)
-    if channel and channel not in raw.ch_names:
-        parser.error(f"Unknown channel {channel}. Choose from {', '.join(raw.ch_names)}")
-    replay = Replay(name, raw, channel)
+    name, raw = load_recording(parser, args, keep_all=True)
+    replay = Replay(name, raw, args.channel)
     replay.play()
     plt.show()
 

@@ -46,7 +46,7 @@ The dataset uses the international 10–10 layout. In the [electrode naming conv
 | T7, T8 | Temporal |
 | P3, P4, O1, O2 | Parietal and occipital |
 
-The EDF stores some names with padding, such as `C3..`. Both plotting scripts remove trailing periods and convert names to uppercase. Use the printed channel names when working directly with MNE.
+The EDF stores some names with padding, such as `C3..`. All three visualization tools remove trailing periods and convert names to uppercase. Use [`-c C3 C4 Cz`](visualization.md#select-channels) to select multiple electrodes. Use the printed channel names when working directly with MNE.
 
 ## Inspect a file in Python
 

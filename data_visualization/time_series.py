@@ -13,11 +13,13 @@ import numpy as np
 def recording_parser(description):
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("recording", help="EDF path or recording ID such as S001R04")
-    parser.add_argument("-c", "--channel", help="Electrode such as C3 (default: all)")
+    parser.add_argument("-c", "--channel", nargs="+", metavar="CH",
+                        type=lambda ch: ch.strip().rstrip(".").upper(),
+                        help="One or more space-separated electrodes, e.g. -c C3 C4 Cz")
     return parser
 
 
-def load_recording(parser, args):
+def load_recording(parser, args, *, keep_all=False):
     path = Path(args.recording)
     if not path.is_file():
         name = path.stem.upper()
@@ -29,10 +31,12 @@ def load_recording(parser, args):
     raw = mne.io.read_raw_edf(path, verbose="ERROR")
     raw.rename_channels(lambda ch: ch.rstrip(".").upper())
     if args.channel is not None:
-        channel = args.channel.strip().rstrip(".").upper()
-        if channel not in raw.ch_names:
-            parser.error(f"Unknown channel {channel!r}. Choose from {', '.join(raw.ch_names)}")
-        raw.pick([channel])
+        args.channel = list(dict.fromkeys(args.channel))
+        for channel in args.channel:
+            if channel not in raw.ch_names:
+                parser.error(f"Unknown channel {channel!r}. Choose from {', '.join(raw.ch_names)}")
+        if not keep_all:
+            raw.pick(args.channel)
     return path.stem.upper(), raw
 
 
@@ -55,7 +59,7 @@ def plot_time_series(name, raw):
     single = len(data) == 1
     task, labels = event_labels(name)
     colors = {"T0": "#e4e9ef", "T1": "#78c9ed", "T2": "#ffb667"}
-    groups = np.array_split(np.arange(len(data)), 1 if single else 2)
+    groups = np.array_split(np.arange(len(data)), 1 if len(data) <= 16 else 2)
     fig, axes = plt.subplots(1, len(groups), squeeze=False, sharex=True,
                              figsize=(14, 5) if single else (16, 9))
     # Use one common scale so amplitudes remain comparable across electrodes.
