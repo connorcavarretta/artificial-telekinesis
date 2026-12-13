@@ -1,2 +1,7 @@
+# Environment and Cache folders
 .venv
+__pycache__/
+*.py[cod]
+
+# Don't need dataset in repo
 \eegdata
