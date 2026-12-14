@@ -38,3 +38,17 @@ Both saved arrays contain 64 x 9632 finite values. For unit sinusoids sampled at
 - [Screened](../results/figures/09_psd_screened.png) omits R01 windows starting at 22, 24, 34, 36 and 38 s, leaving 24. R01 mean density at 10 Hz falls to 33.25, while its largest in-band bin at 8.25 Hz rises from 76.78 to 84.68. R02 retains all 29 windows by design.
 
 Filtered and screened estimates agreed with scipy.signal.welch for every frequency bin and electrode, using separate retained segments for the screened check.
+
+## Phase 5 integrated alpha power
+
+Filtered 8-13 Hz mean power was 238.12 microvolts squared open and 3287.05 closed. All three electrodes showed higher power with eyes closed. Relative to 1-40 Hz power, alpha accounted for 15.68% open and 66.80% closed. Raw and filtered ratios both rounded to 13.80. Screening five R01 windows reduced open power to 210.18 and increased the ratio to 15.64.
+
+A manual weighted sum of saved PSD bins reproduced all 12 table rows. Welch integration of a 10 Hz sinusoid with 10 microvolts peak amplitude returned the expected 50 microvolts squared.
+
+## Phase 6 temporal stability
+
+The original grids yield 239, 119, 59 and 29 windows per run. Closed absolute power exceeds open in 97.62%, 99.01%, 99.22% and 100% of cross-run pairs respectively. Relative power gives 96.45%, 98.81%, 99.77% and 100%. The two-second absolute count of reversed or tied pairs falls from 27/3481 to 1/3127 after screening. The 24-26 s R01 window reaches 3014.70 microvolts squared.
+
+On the four-second grid, open maximum and closed minimum are 571.46 and 1608.43 microvolts squared. Shifting starts by one second gives 1619.57 and 1198.49 respectively. Relative power stays separated on both grids (shifted open maximum 36.95%, closed minimum 44.82%).
+
+Direct FFT calculations reproduced all 892 primary window measurements and flags. Four-second mean absolute power matched Phase 5 for both runs with and without screening.

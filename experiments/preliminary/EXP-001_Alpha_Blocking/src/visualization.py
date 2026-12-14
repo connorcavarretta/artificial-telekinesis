@@ -122,3 +122,71 @@ def plot_psd(config, curves, folder):
         fig.supxlabel("Frequency (Hz)    /    shaded region = alpha", fontsize=11)
         fig.supylabel("Power spectral density (µV²/Hz)", fontsize=11)
         fig.savefig(folder / f"{num:02d}_psd_{variant}.png", dpi=105)
+
+
+def plot_alpha(config, filtered, powers, labels, folder):
+    fig = Figure(figsize=(11, 5), layout="constrained")
+    spectrum, bars = fig.subplots(1, 2)
+    lo, hi = config["alpha_hz"]
+    positions = np.arange(len(labels))
+    for run, color, offset in [("R01", "#16598e", -.2), ("R02", "#ab4813", .2)]:
+        f, psd, _ = filtered[run]
+        band = (f >= lo) & (f <= hi)
+        spectrum.plot(f, psd[-1], color=color, label=config["runs"][run])
+        spectrum.fill_between(f, psd[-1], where=band, color=color, alpha=.35)
+        values = powers["filtered"][run]
+        rects = bars.bar(positions + offset, values, .38, color=color)
+        bars.bar_label(rects, fmt="%.1f", padding=3, fontsize=9)
+    spectrum.set(xlim=(lo-2, hi+2), ylim=(0, None), xlabel="Frequency (Hz)",
+                 ylabel="Mean PSD (µV²/Hz)", title="Shaded area within the alpha band")
+    spectrum.legend()
+    bars.set_xticks(positions, labels)
+    bars.set(ylabel="Alpha power (µV²)", title="Integrated power by electrode")
+    bars.margins(y=.13)
+    for ax in (spectrum, bars):
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", alpha=.2)
+    fig.suptitle(f"{config['subject']}    /    Filtered EEG    /    {lo}–{hi} Hz", weight="bold")
+    fig.savefig(folder / "10_alpha_power.png", dpi=110)
+
+
+def plot_temporal(series, folder):
+    for timeline, filename in [(True, "11_alpha_time"), (False, "12_alpha_distribution")]:
+        fig = Figure(figsize=(11, 7), layout="constrained")
+        axes = fig.subplots(len(series), 2, sharex="col", sharey="col", squeeze=False)
+        for row, (seconds, runs) in enumerate(series.items()):
+            axes[row, 0].set_ylabel(f"{seconds:g} s", rotation=0, labelpad=21, weight="bold")
+            for col, ax in enumerate(axes[row]):
+                for run, color in [("R01", "#16598e"), ("R02", "#ab4813")]:
+                    start, flag, absolute, relative = runs[run]
+                    x = (absolute, relative)[col]
+                    if timeline:
+                        t = start + seconds/2
+                        ax.plot(t, x, color=color, lw=1, marker=".", ms=3)
+                        ax.scatter(t[flag], x[flag], facecolors="none", edgecolors="#962060",
+                                   s=30, zorder=4)
+                    else:
+                        for subset, style in [(x, "-"), (x[~flag], "--")]:
+                            if style == "--" and not flag.any():
+                                continue
+                            ax.ecdf(subset, color=color, ls=style, lw=1.6)
+                ax.grid(alpha=.22)
+                ax.spines[["top", "right"]].set_visible(False)
+                if not timeline:
+                    ax.set_yticks([0, .5, 1], ["0%", "50%", "100%"])
+        for col in range(2):
+            limit = max(features[2 + col].max() for runs in series.values()
+                        for features in runs.values()) * 1.05
+            if timeline:
+                axes[0, col].set_ylim(0, limit)
+            else:
+                axes[0, col].set_xlim(0, limit)
+                axes[0, col].set_ylim(-.03, 1.03)
+        axes[0, 0].set_title("Occipital alpha power (µV²)")
+        axes[0, 1].set_title("Alpha share of 1–40 Hz power (%)")
+        key = "Rings mark flagged windows" if timeline else "Dashed blue excludes flagged windows"
+        fig.suptitle(f"Blue = eyes open    /    Orange = eyes closed    /    {key}", fontsize=12)
+        fig.supxlabel("Window midpoint in each run (s)" if timeline else
+                      "Fraction of windows at or below each value on the horizontal axis", fontsize=11)
+        fig.savefig(folder / f"{filename}.png", dpi=100)

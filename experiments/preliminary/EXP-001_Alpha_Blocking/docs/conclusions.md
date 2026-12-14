@@ -17,3 +17,11 @@ Compare full-run estimates with estimates omitting windows overlapping flagged i
 ## Phase 4 conclusions
 
 The eyes-closed 10 Hz peak appears before filtering and remains prominent under both preprocessing choices. The small 8.25 Hz eyes-open maximum does not establish a shift in alpha frequency. Screening only changes R01 and uses overlapping windows, so the comparisons are sensitivity checks on the same recordings. Integrated alpha power remains unmeasured.
+
+## Phase 5 interpretation
+
+S001 shows 92.76% less mean occipital alpha power in the open baseline relative to closed, supporting the predicted direction in these runs. Screening may remove genuine rhythmic activity along with possible artifacts. The 93.61% screened estimate uses unequal window counts and is a sensitivity check. The separate runs cannot measure a transition, establish generality or show how reliably short intervals distinguish conditions.
+
+## Phase 6 interpretation
+
+Longer windows generally reduce relative variability but blur brief bursts. The original four-second absolute separation depends on window alignment. The shifted 23-27 s window places the flagged burst near the Hann center. Relative alpha stayed separated on both four-second grids, making it a candidate for independent testing. Short windows trade frequency resolution for timing. These overlapping offline measurements from two runs cannot establish classification accuracy or response latency.

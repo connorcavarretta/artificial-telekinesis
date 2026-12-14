@@ -10,6 +10,8 @@ import numpy as np
 from visualization import plot_baselines, plot_review
 from preprocessing import preprocess
 from spectral_analysis import compare_psd
+from alpha_power import compare_alpha
+from temporal import analyze_temporal
 
 EXPERIMENT = Path(__file__).resolve().parents[1]
 DATA = EXPERIMENT.parents[2] / "eegdata"
@@ -82,7 +84,9 @@ def main():
     plot_review(config, runs, signals, figures)
     plot_baselines(config, runs, {r: x[picks[r]] for r, x in signals.items()}, figures)
     filtered, masks = preprocess(config, runs, signals, picks, EXPERIMENT)
-    compare_psd(config, runs, signals, filtered, masks, picks, output.parent)
+    curves = compare_psd(config, runs, signals, filtered, masks, picks, output.parent)
+    compare_alpha(config, curves, output.parent)
+    analyze_temporal(config, runs, filtered, masks, picks, output.parent)
 
 
 if __name__ == "__main__":

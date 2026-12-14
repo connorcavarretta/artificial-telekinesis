@@ -55,3 +55,4 @@ def compare_psd(config, runs, signals, filtered, masks, picks, folder):
                          "max_bin_hz", "density_uV2_Hz"])
         writer.writerows(peaks)
     plot_psd(config, curves, folder / "figures")
+    return curves

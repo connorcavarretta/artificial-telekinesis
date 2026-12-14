@@ -14,7 +14,7 @@ During relaxed wakefulness, alpha oscillations (8–13 Hz) often become more pro
 
 Mean integrated 8–13 Hz power across O1, Oz and O2 will be higher during eyes closed (R02) than eyes open (R01).
 
-## Run Phases 1–4
+## Run Phases 1–6
 
 From the repository root with the project environment active, run
 
@@ -30,7 +30,7 @@ After visual inspection, estimate Welch spectra using four-second windows with 5
 
 ## Status
 
-The command generates [nine figures](results/figures/) excluding the verified zero padding. The six time-domain figures each use a common voltage scale. The middle five seconds and middle second use matched elapsed times. The two-second peak windows center on each trace's largest absolute sample independently.
+The command generates [twelve figures](results/figures/) excluding the verified zero padding. The six time-domain figures each use a common voltage scale. The middle five seconds and middle second use matched elapsed times. The two-second peak windows center on each trace's largest absolute sample independently.
 
 Phase 3 checks the T0 duration and filters each continuous run separately at the original reference. SciPy 1.18.1 applies a Butterworth bandpass (order parameter 4, 1–40 Hz design edges) in second-order sections forward and backward with three seconds of odd extension at each end. This offline procedure has zero phase and squares the single-pass magnitude response. Interpret edges cautiously.
 
@@ -42,4 +42,19 @@ Welch estimates average one-sided, mean-detrended periodic Hann periodograms in 
 
 [PSD data](results/psd.csv) cover 0–80 Hz. Mean is the arithmetic average of O1, Oz and O2 spectral densities. [Peak bins](results/psd_peaks.csv) report the largest density within 8–13 Hz, even when no clear peak exists. Figures show 0–45 Hz on a log scale and 6–15 Hz on a shared linear scale.
 
-See [observations](docs/observations.md) and [conclusions](docs/conclusions.md). Alpha-band integration is pending.
+## Phase 5 alpha power
+
+[Power table](results/alpha_power.csv) and [filtered comparison](results/figures/10_alpha_power.png). Integrate each linear PSD by trapezoids from 8 through 13 Hz (21 samples, 20 intervals). Average the three electrode powers before computing mean-row ratios. With O = open and C = closed, report C − O, C/O, 100(C − O)/O for increase and 100(C − O)/C for blocking. Relative alpha is 100 times alpha power divided by integrated 1–40 Hz power in the same condition and variant.
+
+The full filtered runs are the primary comparison. Raw and screened results check sensitivity.
+
+## Phase 6 temporal stability
+
+Compute one mean-detrended Hann periodogram per electrode per complete filtered window with 50% overlap. Average O1, Oz and O2 spectra, then integrate as in Phase 5. Frequencies are spaced 2, 1, 0.5 and 0.25 Hz for windows of 0.5, 1, 2 and 4 seconds. Linear interpolation at missing band edges cannot recover spectral resolution. Relative percentages are averaged across windows here, unlike the ratio of averages in Phase 5.
+
+- [Window data](results/alpha_power_windows.csv) and [time courses](results/figures/11_alpha_time.png) use each run's own clock.
+- [Summary](results/temporal_summary.csv) includes population SD and coefficient of variation (100 SD / mean). Screening omits flagged windows.
+- [Distributions](results/figures/12_alpha_distribution.png) and [overlap](results/temporal_overlap.csv) compare all closed/open window pairs. Positive gap means the closed minimum exceeds the open maximum. Pair counts are descriptive and dependent.
+- [Alignment check](results/temporal_shifted.csv) repeats the four-second comparison starting one second later, retaining all complete windows.
+
+See [observations](docs/observations.md) and [conclusions](docs/conclusions.md). Scalp mapping remains pending.
