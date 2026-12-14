@@ -1,0 +1,6 @@
+{
+  "subject": "S001",
+  "runs": {"R01": "eyes open", "R02": "eyes closed"},
+  "electrodes": ["O1", "Oz", "O2"],
+  "alpha_hz": [8, 13]
+}
