@@ -1,27 +1,17 @@
-# Phase 1 conclusions
+# EXP-001 conclusions
 
-Both runs are ready for raw trace inspection. Use samples 0 through 9,631 inclusive for each baseline, excluding the all-zero tail before filtering or spectral estimation. Preserve the source files.
+## Primary finding
 
-The alpha-blocking hypothesis remains untested. Raw voltage extrema cannot establish a difference in 8–13 Hz power.
+The prespecified comparison supports the hypothesis for S001. Mean O1, Oz and O2 power was 238.12 µV² with eyes open and 3,287.05 µV² with eyes closed. The open baseline showed 92.76% less alpha power. Both the unfiltered and screened analyses support the same direction. The screened estimate is secondary because the flagged intervals may include genuine alpha activity.
 
-## Phase 2 conclusions
+## Interpretation
 
-The eyes-closed midpoint shows a more sustained rhythm with timing compatible with alpha. Eyes-open bursts suggest comparing power across windows as well as across entire runs. Review the R01 shift near 38 s and R02 trough near 26 s across other channels before deciding whether to exclude any data. No artifact decisions or alpha-power estimates were made.
+The posterior concentration and prominent 10 Hz peak are consistent with alpha blocking. Separate runs in a fixed order cannot isolate eye state from time or alertness. The recording reference is unverified. Scalp measurements share sources and the maps use approximate coordinates.
 
-## Phase 3 conclusions
+The original four-second absolute ranges separated completely, but a one-second grid shift introduced overlap. Relative alpha remained separated on both grids. These observations do not establish classification accuracy or latency.
 
-Retain the full annotated baselines. Flag 640 R01 samples for sensitivity analysis because of the frontal swings. These are possible artifacts, not confirmed contamination. Neither reviewed R02 peak alone warrants exclusion. The four-window review cannot rule out artifacts elsewhere.
+## Follow-up
 
-Compare full-run estimates with estimates omitting windows overlapping flagged intervals, reporting window counts. Also compare against unfiltered data. The broader filtered voltage spread in R02 does not establish higher 8-13 Hz power.
+Repeat the original three-electrode analysis across subjects. Evaluate PO8 on independent recordings before changing the primary electrode set. Test window alignment, screening and causal filtering on held-out sessions.
 
-## Phase 4 conclusions
-
-The eyes-closed 10 Hz peak appears before filtering and remains prominent under both preprocessing choices. The small 8.25 Hz eyes-open maximum does not establish a shift in alpha frequency. Screening only changes R01 and uses overlapping windows, so the comparisons are sensitivity checks on the same recordings. Integrated alpha power remains unmeasured.
-
-## Phase 5 interpretation
-
-S001 shows 92.76% less mean occipital alpha power in the open baseline relative to closed, supporting the predicted direction in these runs. Screening may remove genuine rhythmic activity along with possible artifacts. The 93.61% screened estimate uses unequal window counts and is a sensitivity check. The separate runs cannot measure a transition, establish generality or show how reliably short intervals distinguish conditions.
-
-## Phase 6 interpretation
-
-Longer windows generally reduce relative variability but blur brief bursts. The original four-second absolute separation depends on window alignment. The shifted 23-27 s window places the flagged burst near the Hann center. Relative alpha stayed separated on both four-second grids, making it a candidate for independent testing. Short windows trade frequency resolution for timing. These overlapping offline measurements from two runs cannot establish classification accuracy or response latency.
+See the [phase log](observations.md) and [final report](EXP-001_Alpha_Blocking.pdf) for measurements and methods.

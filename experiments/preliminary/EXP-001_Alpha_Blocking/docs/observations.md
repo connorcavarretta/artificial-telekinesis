@@ -1,4 +1,6 @@
-# Phase 1 observations
+# EXP-001 observation log
+
+## Phase 1 inspection
 
 Source: EEGMMIDB 1.0.0 per repository README, S001, working tree based on 171b73c. [Inspection output](../results/inspection.json) records file hashes, software versions and configuration.
 
@@ -12,9 +14,7 @@ Each file contains 9,760 samples per channel (61 s). The single T0 annotation sp
 | Oz | −213 to 264 | −309 to 257 |
 | O2 | −216 to 227 | −302 to 276 |
 
-Inspect these excursions in the time plots before choosing artifact exclusions. The ranges cover all frequencies.
-
-MNE found no embedded montage. All normalized labels match the colin27_1005 template. Future maps should identify positions as estimates. The acquisition reference remains unverified. No re-referencing or filtering was applied.
+The ranges cover all frequencies. MNE found no embedded montage. All normalized labels match the colin27_1005 template. The acquisition reference remains unverified.
 
 ## Phase 2 raw traces
 
@@ -52,3 +52,9 @@ The original grids yield 239, 119, 59 and 29 windows per run. Closed absolute po
 On the four-second grid, open maximum and closed minimum are 571.46 and 1608.43 microvolts squared. Shifting starts by one second gives 1619.57 and 1198.49 respectively. Relative power stays separated on both grids (shifted open maximum 36.95%, closed minimum 44.82%).
 
 Direct FFT calculations reproduced all 892 primary window measurements and flags. Four-second mean absolute power matched Phase 5 for both runs with and without screening.
+
+## Phase 7 spatial distribution
+
+All 64 channels showed greater alpha power in R02. PO8 ranked first in closed power (3929.89 microvolts squared), absolute increase (3747.13) and blocking (95.35%). Blocking ranks for O1, O2 and Oz were 2, 3 and 6. P8 ranked fifth by percentage and twelfth by absolute difference. Midline blocking rose from Fz (66.0%) through Cz (75.5%) and Pz (84.7%) to Oz (92.1%).
+
+Independent FFT calculations reproduced both runs' channel powers and relative shares. All three original electrode measurements matched Phase 5.

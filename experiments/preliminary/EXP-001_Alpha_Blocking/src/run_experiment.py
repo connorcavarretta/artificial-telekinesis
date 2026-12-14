@@ -12,6 +12,8 @@ from preprocessing import preprocess
 from spectral_analysis import compare_psd
 from alpha_power import compare_alpha
 from temporal import analyze_temporal
+from topography import analyze_scalp
+from report import build_report
 
 EXPERIMENT = Path(__file__).resolve().parents[1]
 DATA = EXPERIMENT.parents[2] / "eegdata"
@@ -87,6 +89,8 @@ def main():
     curves = compare_psd(config, runs, signals, filtered, masks, picks, output.parent)
     compare_alpha(config, curves, output.parent)
     analyze_temporal(config, runs, filtered, masks, picks, output.parent)
+    analyze_scalp(config, runs, filtered, output.parent)
+    build_report(output.parent)
 
 
 if __name__ == "__main__":

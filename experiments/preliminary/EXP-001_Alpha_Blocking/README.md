@@ -1,5 +1,7 @@
 # EXP-001 Alpha blocking
 
+[Final experimental report (PDF)](docs/EXP-001_Alpha_Blocking.pdf) · **Analysis complete, ticket open for review.**
+
 ## Background
 
 During relaxed wakefulness, alpha oscillations (8–13 Hz) often become more prominent over the back of the scalp when the eyes close. The reduction when the eyes open is called alpha blocking. This experiment examines that pattern in one participant using two separate baseline runs.
@@ -14,9 +16,9 @@ During relaxed wakefulness, alpha oscillations (8–13 Hz) often become more pro
 
 Mean integrated 8–13 Hz power across O1, Oz and O2 will be higher during eyes closed (R02) than eyes open (R01).
 
-## Run Phases 1–6
+## Reproduce Phases 1–8
 
-From the repository root with the project environment active, run
+From the repository root with the project environment active and the root requirements.txt installed (including ReportLab), run
 
 ```powershell
 python experiments/preliminary/EXP-001_Alpha_Blocking/src/run_experiment.py
@@ -30,7 +32,7 @@ After visual inspection, estimate Welch spectra using four-second windows with 5
 
 ## Status
 
-The command generates [twelve figures](results/figures/) excluding the verified zero padding. The six time-domain figures each use a common voltage scale. The middle five seconds and middle second use matched elapsed times. The two-second peak windows center on each trace's largest absolute sample independently.
+The command generates [fifteen figures](results/figures/) excluding the verified zero padding. The six time-domain figures each use a common voltage scale. The middle five seconds and middle second use matched elapsed times. The two-second peak windows center on each trace's largest absolute sample independently.
 
 Phase 3 checks the T0 duration and filters each continuous run separately at the original reference. SciPy 1.18.1 applies a Butterworth bandpass (order parameter 4, 1–40 Hz design edges) in second-order sections forward and backward with three seconds of odd extension at each end. This offline procedure has zero phase and squares the single-pass magnitude response. Interpret edges cautiously.
 
@@ -57,4 +59,14 @@ Compute one mean-detrended Hann periodogram per electrode per complete filtered 
 - [Distributions](results/figures/12_alpha_distribution.png) and [overlap](results/temporal_overlap.csv) compare all closed/open window pairs. Positive gap means the closed minimum exceeds the open maximum. Pair counts are descriptive and dependent.
 - [Alignment check](results/temporal_shifted.csv) repeats the four-second comparison starting one second later, retaining all complete windows.
 
-See [observations](docs/observations.md) and [conclusions](docs/conclusions.md). Scalp mapping remains pending.
+## Phase 7 scalp maps
+
+Apply the Phase 5 definitions separately to all 64 filtered channels using all 29 Welch windows per run. [Electrode rankings](results/electrode_power.csv) sort by descending percentage blocking and include ranks by closed power and absolute difference. Rank 1 is largest. These rankings are exploratory.
+
+[Absolute power](results/figures/13_absolute.png) and [relative power](results/figures/15_relative.png) share scales within each pair. [Change maps](results/figures/14_change.png) use separate units. MNE projects colin27_1005 template locations onto a 0.11 m display sphere. Dots and selected labels mark electrodes. Colors between sensors use linear interpolation and extend to the head boundary by extrapolation. Inspect measured values in the CSV for comparisons.
+
+## Phase 8 evaluation
+
+S001 showed 92.76% less mean occipital alpha power with eyes open. See the [observations](docs/observations.md) for measurements and [conclusions](docs/conclusions.md) for interpretation. Page 6 of the PDF maps all six acceptance criteria to evidence.
+
+The same command regenerates the PDF. To typeset the report again from existing results, run the experiment's src/report.py. The narrative is specific to the reviewed S001 results and must be reassessed for different inputs.
