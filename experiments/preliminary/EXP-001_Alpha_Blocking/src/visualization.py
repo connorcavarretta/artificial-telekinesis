@@ -4,6 +4,30 @@ from matplotlib.figure import Figure
 from matplotlib.ticker import MultipleLocator
 
 
+def plot_review(config, runs, signals, folder):
+    folder.mkdir(exist_ok=True)
+    labels = ["Fpz", "Fz", "Cz", "Pz", "POz", "O1", "Oz", "O2"]
+    windows = [(r, a, b) for r, pairs in config["review_s"].items() for a, b in pairs]
+    fig = Figure(figsize=(12, 8), layout="constrained")
+    axes = fig.subplots(len(labels), len(windows), sharex="col", sharey=True)
+    for col, (run, a, b) in enumerate(windows):
+        fs = runs[run]["sampling_hz"]
+        idx = np.arange(round(a * fs), round(b * fs))
+        axes[0, col].set_title(f"{run}   /   {a}–{b} s")
+        for row, label in enumerate(labels):
+            ax = axes[row, col]
+            ch = runs[run]["channels"].index(label.upper())
+            ax.plot(idx / fs, signals[run][ch, idx], lw=1,
+                    color="#16598e" if run == "R01" else "#ab4813")
+            ax.set_xlim(a, b)
+            ax.grid(alpha=.25)
+            if col == 0:
+                ax.set_ylabel(label, rotation=0, labelpad=22)
+    fig.suptitle("Raw EEG   /   µV on a common scale", weight="bold")
+    fig.supxlabel("Seconds from run start")
+    fig.savefig(folder / "05_regional_review.png", dpi=100)
+
+
 def plot_baselines(config, runs, signals, folder):
     folder.mkdir(exist_ok=True)
     views = [
@@ -43,3 +67,58 @@ def plot_baselines(config, runs, signals, folder):
         fig.supxlabel("Seconds from run start" + ("   ·   Independent windows" if extremes else ""))
         fig.savefig(folder / f"{filename}.png", dpi=150)
         fig.clear()
+
+
+def plot_filtered(config, runs, signals, filtered, picks, folder):
+    fig = Figure(figsize=(12, 7), layout="constrained")
+    axes = fig.subplots(3, 4, sharex="col", sharey=True)
+    windows = [(r, a, b) for r, pairs in config["review_s"].items() for a, b in pairs]
+    for col, (run, a, b) in enumerate(windows):
+        fs = runs[run]["sampling_hz"]
+        idx = np.arange(round(a * fs), round(b * fs))
+        axes[0, col].set_title(f"{run}   /   {a}–{b} s")
+        for row, ch in enumerate(picks[run]):
+            ax = axes[row, col]
+            ax.plot(idx/fs, signals[run][ch, idx], color="#969ba6", lw=1.6)
+            ax.plot(idx/fs, filtered[run][ch, idx], lw=1.2,
+                    color="#16598e" if run == "R01" else "#ab4813")
+            ax.set_xlim(a, b)
+            ax.grid(alpha=.2)
+            if col == 0:
+                ax.set_ylabel(config["electrodes"][row] + " (µV)")
+    fig.suptitle("Raw (gray) and bandpass filtered (color)   /   occipital EEG", weight="bold")
+    fig.supxlabel("Seconds from run start")
+    fig.savefig(folder / "06_filter_comparison.png", dpi=100)
+
+
+def plot_psd(config, curves, folder):
+    titles = {"raw": "Raw baseline", "filtered": "Bandpass filtered",
+              "screened": "Filtered with flagged windows omitted"}
+    lo, hi = config["alpha_hz"]
+    zoom = (lo - 2, hi + 2)
+    upper = max(y[:, (f >= zoom[0]) & (f <= zoom[1])].max()
+                for group in curves.values() for f, y, _ in group.values())
+    for num, (variant, group) in enumerate(curves.items(), 7):
+        fig = Figure(figsize=(11, 6), layout="constrained")
+        grid = fig.add_gridspec(2, 6, height_ratios=[1.3, 1])
+        axes = [fig.add_subplot(grid[0, :3]), fig.add_subplot(grid[0, 3:])]
+        axes.extend(fig.add_subplot(grid[1, i:i+2]) for i in (0, 2, 4))
+        fig.suptitle(f"{config['subject']}    /    {titles[variant]}", weight="bold")
+        for ax, name, ch in zip(axes, ["Mean · log scale", "Mean · linear scale",
+                                       *config["electrodes"]], [-1, -1, 0, 1, 2]):
+            ax.axvspan(lo, hi, color="#e2eee5")
+            for run, (f, y, count) in group.items():
+                ax.plot(f, y[ch], color="#16598e" if run == "R01" else "#ab4813",
+                        lw=1.6, label=f"{config['runs'][run]} ({count} windows)")
+            ax.set_title(name, fontsize=11)
+            ax.grid(alpha=.2)
+            if ax is axes[0]:
+                ax.set_yscale("log")
+                ax.set(xlim=(0, 45), ylim=(.01, 10000))
+                ax.legend(fontsize=9, loc="upper right")
+            else:
+                ax.set(xlim=zoom, ylim=(0, upper * 1.08))
+                ax.xaxis.set_major_locator(MultipleLocator(1))
+        fig.supxlabel("Frequency (Hz)    /    shaded region = alpha", fontsize=11)
+        fig.supylabel("Power spectral density (µV²/Hz)", fontsize=11)
+        fig.savefig(folder / f"{num:02d}_psd_{variant}.png", dpi=105)

@@ -7,7 +7,9 @@ import platform
 
 import mne
 import numpy as np
-from visualization import plot_baselines
+from visualization import plot_baselines, plot_review
+from preprocessing import preprocess
+from spectral_analysis import compare_psd
 
 EXPERIMENT = Path(__file__).resolve().parents[1]
 DATA = EXPERIMENT.parents[2] / "eegdata"
@@ -51,7 +53,7 @@ def inspect_run(path, expected, electrodes):
                  duration_s=float(a["duration"])) for a in raw.annotations
         ],
     }
-    return summary, values[[names.index(e.upper()) for e in electrodes], :end]
+    return summary, values[:, :end]
 
 
 def main():
@@ -74,7 +76,13 @@ def main():
     output = EXPERIMENT / "results/inspection.json"
     output.write_text(json.dumps(report, indent=2) + "\n")
     print(output)
-    plot_baselines(config, runs, signals, output.parent / "figures")
+    picks = {run: [info["channels"].index(e.upper()) for e in config["electrodes"]]
+             for run, info in runs.items()}
+    figures = output.parent / "figures"
+    plot_review(config, runs, signals, figures)
+    plot_baselines(config, runs, {r: x[picks[r]] for r, x in signals.items()}, figures)
+    filtered, masks = preprocess(config, runs, signals, picks, EXPERIMENT)
+    compare_psd(config, runs, signals, filtered, masks, picks, output.parent)
 
 
 if __name__ == "__main__":

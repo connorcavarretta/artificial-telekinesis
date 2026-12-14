@@ -2,5 +2,10 @@
   "subject": "S001",
   "runs": {"R01": "eyes open", "R02": "eyes closed"},
   "electrodes": ["O1", "Oz", "O2"],
-  "alpha_hz": [8, 13]
+  "alpha_hz": [8, 13],
+  "welch": {"window_s": 4, "overlap": 0.5},
+  "review_s": {"R01": [[24, 26], [37, 39]], "R02": [[25, 27], [43, 45]]},
+  "bandpass_hz": [1, 40],
+  "possible_artifact_s": {"R01": [[24, 26], [37, 39]]},
+  "butterworth_order": 4
 }
