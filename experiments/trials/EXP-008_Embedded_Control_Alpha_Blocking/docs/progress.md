@@ -50,3 +50,8 @@ Around 24.3 seconds, the frontal electrodes (Fp1, Fpz, and Fp2) showed a large, 
 A controller that switches the LED as soon as power crosses a threshold between the two means would trigger during this eyes-open recording. The next step is to require power to stay above the threshold for a minimum duration. Replay R01 to check that the controller ignores this spike, then replay R02 to measure how quickly it responds to sustained alpha activity. Test several durations across more participants before choosing one, since a longer delay can reduce false triggers but slow intentional control.
 
 The desktop tests verify the power calculation. The control rule, Arduino build, and hardware tests are still pending.
+
+## Before hardware deployment
+
+- [ ] Review electrical safety before connecting electrodes to a person. Verify isolation of the entire system, including laptop USB, chargers, and test equipment. Use simulated inputs for bench testing until the review is complete. See the [Olimex safety warning on page 3](https://www.olimex.com/Products/Duino/Shields/SHIELD-EKG-EMG/resources/SHIELD-EKG-EMG.pdf#page=3).
+- [ ] Plan live EEG monitoring on the laptop. Evaluate a wireless data link that keeps the laptop electrically disconnected from the electrode system. Check timestamps and dropped samples with a simulated signal.
