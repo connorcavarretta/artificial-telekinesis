@@ -1,5 +1,5 @@
 #include "PowerEstimator.h"
-#include <cmath>
+#include <math.h>
 
 bool PowerEstimator::initialize(float sampleRate,
                                 float tau)
@@ -12,7 +12,7 @@ bool PowerEstimator::initialize(float sampleRate,
     };
 
     // Calculate lambda
-    lambda = 1.0f - std::exp(-1.0f/(sampleRate*tau));
+    lambda = 1.0f - expf(-1.0f/(sampleRate*tau));
 
     reset();
 

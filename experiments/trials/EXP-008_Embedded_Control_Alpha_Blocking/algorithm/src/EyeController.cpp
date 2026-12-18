@@ -1,5 +1,4 @@
 #include "EyeController.h"
-#include <algorithm>
 
 bool EyeController::initialize(float sampleRate,
                                float thresholdInput,
@@ -30,7 +29,7 @@ bool EyeController::step(float power)
     if(power >= threshold)
     {
         // Check if duration exceeds persistance requirement
-        consecutiveSamples = std::min(consecutiveSamples + 1, persistenceSamples);
+        if (consecutiveSamples < persistenceSamples) ++consecutiveSamples;
 
         if(consecutiveSamples == persistenceSamples)
         {

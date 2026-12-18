@@ -2,6 +2,8 @@
 
 Run these commands from the [EXP-008 directory](../README.md). Use Python 3.12 with the repository dependencies and a desktop C++ compiler. The [build helper](pipeline_helpers.py) looks for g++, clang++ or MSVC. On Windows it can locate Visual Studio C++ tools through vswhere.
 
+For the live USB display and continuous serial replay, see the [HERO guide](../firmware/README.md).
+
 ## Full replay
 
 Place the [PhysioNet baseline EDF files](../../../../docs/dataset.md) under the repository root, for example `eegdata/S001/S001R01.edf` and `eegdata/S001/S001R02.edf`. Each S001–S109 folder needs both runs. The scripts enumerate local subject folders. Check that the report includes 109 subjects.
@@ -52,4 +54,4 @@ The desktop run used Windows, Visual Studio 2022 MSVC, Python 3.12.5, NumPy 2.5.
 | [eye_pipeline_runner.cpp](eye_pipeline_runner.cpp) | `f529da1cc29b` |
 | [test_eye_pipeline.py](test_eye_pipeline.py) | `1468f2478273` |
 
-The host runner buffers separate recordings for replay. Keep its vectors and desktop I/O out of the Arduino sketch. EyeCalibration assumes 160 Hz. EyeController currently truncates fractional persistence sample counts. The tested 0.5 s interval maps to exactly 80 samples. Recheck rounding for other intervals and verify AVR support for the controller’s use of std::min.
+The host runner buffers separate recordings for replay. Keep its vectors and desktop I/O out of the Arduino sketch. EyeCalibration assumes 160 Hz. EyeController currently truncates fractional persistence sample counts. The tested 0.5 s interval maps to exactly 80 samples. Recheck rounding for other intervals. The HERO build uses a bounded increment and expf for AVR compatibility.

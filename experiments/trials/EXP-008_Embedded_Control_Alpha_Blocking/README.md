@@ -2,9 +2,44 @@
 
 Can a single occipital EEG channel drive an LED that turns on when the user closes their eyes? [EXP-001](../../preliminary/EXP-001_Alpha_Blocking/README.md) found lower alpha power with eyes open in S001. Our hypothesis is that a threshold calibrated to each user can distinguish the two conditions more reliably than a fixed threshold.
 
-**Desktop replay is complete.** The four C++ classes ran together on simulated acquisition data for all 109 subjects. Arduino compilation, live operation and electrical safety evaluation are still pending.
+**The HERO completed the full 122-second S001 USB replay.** All 17,600 LED decisions matched both the desktop C++ simulation and an independent Python/SciPy reference. The laptop simulated the analog front end and ADC from prerecorded Oz data. The physical HERO ran all four C++ classes.
 
-## Results
+## S001 hardware results
+
+The HERO processed 19,520 samples at 160 Hz. Calibration used the first 1,920 samples (12 seconds). Each remaining 55-second segment contained 8,800 decisions.
+
+| Measure | HERO | Desktop C++ | Python/SciPy |
+|---|---:|---:|---:|
+| Calibration threshold | 584.12 µV² | 584.12 µV² | 584.12 µV² |
+| R01 · LED off while labeled open (12–67 s) | 98.63% | 98.63% | 98.63% |
+| R02 · LED on while labeled closed (67–122 s) | 98.42% | 98.42% | 98.42% |
+| Balanced accuracy against recording labels | 98.52% | 98.52% | 98.52% |
+
+The LED turned on briefly at 31.35 s during R01. After the switch to R02 at 67 s, it turned on at 67.87 s and stayed on until playback ended. The application then switched the output off.
+
+![Full 122-second replay showing reference power and matching HERO and SciPy LED timelines](docs/images/S001_hero_full.png)
+
+[Inspect the transition plots, sample counts and simulation comparison](docs/progress.md#s001-hardware-test)
+
+## Run S001 on the HERO
+
+Use the HERO and a USB data cable only. Leave electrodes disconnected. The tested HERO already has the sketch installed. For a new board or firmware update, follow the [build and upload guide](firmware/README.md).
+
+1. Connect the board and close Arduino Serial Monitor. Check that the [dataset](../../../docs/dataset.md) includes `eegdata/S001/S001R01.edf` and `eegdata/S001/S001R02.edf`.
+2. From the repository root, run these commands in PowerShell using the project virtual environment.
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+cd experiments\trials\EXP-008_Embedded_Control_Alpha_Blocking
+python -m serial.tools.list_ports -v
+python pythondev/hero_live.py
+```
+
+3. Select **S001**, choose the HERO’s port under **Connection** (COM3 in this test), and press **Start**. Use **Refresh** if you connected after opening the app. **Desktop preview** runs locally without the board.
+4. Allow 12 seconds for calibration. Watch the open-eye segment until 67 s, then the closed-eye segment until 122 s. The eyes follow the recording label. The green strip shows the controller’s decisions. **Stop** ends playback and switches off the LED.
+
+## Desktop results across 109 subjects
 
 | Measure | Result | Population |
 |---|---:|---|
@@ -36,7 +71,9 @@ Personal calibration improved the cohort average in the [duration comparison](re
 
 - [x] Verify filtering, power estimation, calibration and LED logic on desktop.
 - [x] Compare the integrated C++ implementation with a Python reference on 218 recordings.
-- [ ] Build for the HERO and verify AVR compatibility, SRAM use, ADC reference, sample timing and calibration cues.
-- [ ] Bench-test with a simulated input, including continuous state transitions and retries.
+- [x] Compile the USB replay sketch for the classic Uno-compatible HERO.
+- [x] Upload to the HERO, calibrate over USB and verify all 122 s of S001 against the desktop sketch and SciPy.
+- [ ] Exercise a calibration retry on the board and independently measure physical timing.
+- [ ] Check the ADC reference before analog acquisition.
 - [ ] Complete the [electrical safety and laptop monitoring review](docs/progress.md#before-hardware-deployment) before human-connected testing.
 - [ ] Validate real-time control with independently labeled eye transitions and document the results.

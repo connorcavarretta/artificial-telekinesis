@@ -95,6 +95,44 @@ The controller agreed with the independent Python reference on all 1,548,160 sco
 
 [Per-subject results](../results/subjects.csv) · [Reproduce the tests](../pythondev/README.md)
 
+## HERO USB replay — December 18, 2026
+
+The [serial replay](../firmware/README.md) sends simulated ADC codes from the laptop at 160 Hz. The sketch drives the built-in LED and returns its decisions. The display draws the recording label independently of the LED. This run keeps one continuous signal history across the four segments.
+
+Arduino AVR Boards 1.8.6 compiled the Uno sketch using 4,892 bytes of flash and 278 bytes of global SRAM. The desktop adapter tested the same sketch on 109 subjects. It returned 21 retries and 88 successful calibrations, with zero mismatches against the continuous Python reference over 1,548,160 LED decisions. S001 calibrated at 584.12 µV² and the LED was on for 1.38% of R01 control time and 98.42% of R02.
+
+### S001 hardware test
+
+On December 18, 2026, the sketch uploaded successfully to the inventr.io HERO on COM3 (CH340, 115200 baud). The laptop sent simulated 10-bit ADC codes derived from prerecorded Oz data. The board handled filtering, power estimation, calibration and LED control. No electrodes or analog front end were involved.
+
+**The HERO completed all 122 seconds of S001.** The board processed 19,520 samples at 160 Hz. It used one settling second and five measurement seconds per eye state for calibration, leaving 17,600 control samples. The earlier [partial replay](images/S001_hero_replay.png) stopped at 95.35 s. Its input samples and LED states matched the first 15,256 samples of the full run.
+
+#### Hardware versus simulation
+
+We replayed the same continuous sample sequence through the desktop build of the sketch and independently computed power, calibration and LED decisions in Python using SciPy and NumPy. All three kept their filter state across the recording joins. The HERO and desktop sketch both reported 584.119812 µV². The Python reference calculated 584.120643 µV². This small numerical difference changed **zero LED decisions**.
+
+| Replay interval | HERO result | Mismatches vs. desktop C++ | Mismatches vs. Python |
+|---|---|---:|---:|
+| 0–12 s · Calibration | LED off throughout 1,920 samples | 0 | 0 |
+| 12–67 s · R01 | Off for 8,679 of 8,800 samples (98.63%) | 0 | 0 |
+| 67–122 s · R02 | On for 8,661 of 8,800 samples (98.42%) | 0 | 0 |
+
+**Balanced accuracy was 98.52%** against the recording labels. All three implementations agreed even during the 121 R01 samples with the LED on and the 139 R02 samples before activation. Calibration samples were excluded from accuracy.
+
+![Complete S001 replay with Python reference power, the calibrated threshold and matching hardware and simulated LED states](images/S001_hero_full.png)
+
+#### LED transitions
+
+The only R01 activation lasted about 0.76 s, from 31.35 to 32.11 s. It coincides with the possible blink near 25 s in the original recording. The inserted six seconds of R02 calibration shift that event forward in replay time. The recording has no individual blink labels.
+
+At 67 s the source switched to R02. The LED turned on 0.87 s later and stayed on through the last sample. These times come from sample indices at 160 Hz. The dotted line marks the recording change and the green lines mark LED transitions.
+
+![Close-ups of the brief R01 activation and the sustained R02 activation](images/S001_hero_transitions.png)
+
+After the last R02 sample at the end of the 122-second replay, the application issued the stop command and reported the output off. The measurements describe firmware-reported states against recording labels. Physical timing and live EEG acquisition still need independent checks.
+
+**Repeat the experiment** using the [PowerShell launch instructions](../README.md#run-s001-on-the-hero). With the sketch installed, connect the HERO by USB, launch `python pythondev/hero_live.py` from EXP-008 in the project environment, choose S001 and the board’s COM port, then press Start. Let the replay reach 122 s for a complete test.
+
 ## Before hardware deployment
 
 - [ ] Review electrical safety before connecting electrodes to a person. Verify isolation of the entire system, including laptop USB, chargers, and test equipment. Use simulated inputs for bench testing until the review is complete. See the [Olimex safety warning on page 3](https://www.olimex.com/Products/Duino/Shields/SHIELD-EKG-EMG/resources/SHIELD-EKG-EMG.pdf#page=3).
