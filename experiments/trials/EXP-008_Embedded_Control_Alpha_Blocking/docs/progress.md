@@ -47,9 +47,53 @@ Around 24.3 seconds, the frontal electrodes (Fp1, Fpz, and Fp2) showed a large, 
 
 ### Implications for LED control
 
-A controller that switches the LED as soon as power crosses a threshold between the two means would trigger during this eyes-open recording. The next step is to require power to stay above the threshold for a minimum duration. Replay R01 to check that the controller ignores this spike, then replay R02 to measure how quickly it responds to sustained alpha activity. Test several durations across more participants before choosing one, since a longer delay can reduce false triggers but slow intentional control.
+We kept short LED activations because a blink could be an interesting control input. An activation during R01 counts against agreement with the run label even if the participant briefly closed their eyes. The dataset cannot distinguish those cases.
 
-The desktop tests verify the power calculation. The control rule, Arduino build, and hardware tests are still pending.
+## From a fixed threshold to personal calibration
+
+### Simulated acquisition
+
+The [hardware simulation](../pythondev/simulate_olimex_hero.py) uses the [Olimex specifications](https://www.olimex.com/Products/Duino/Shields/SHIELD-EKG-EMG/) and [Rev. B schematic](https://www.olimex.com/Products/Duino/Shields/SHIELD-EKG-EMG/resources/SHIELD-EKG-EMG-REV-B-SCHEMATIC.pdf). It approximates two 0.16 Hz high-pass stages and a third-order 40 Hz low-pass response using a Bessel filter. It applies 2,848× gain, 1.5 V bias, 0–3 V clipping and ideal 10-bit quantization with a 3 V reference. It converts the result back to µV before filtering.
+
+Across 2,126,880 samples, 77 clipped. With a fixed 199.5 µV² threshold, 0.5 s activation delay and immediate shutoff, balanced accuracy changed from 69.755% to 69.727%. LED states differed 1.43% of the time. Quantization alone accounted for a 0.051% disagreement between the analog-only and digitized paths. The replay cannot reproduce unrecorded frequencies above 80 Hz, actual board noise, electrode artifacts introduced by a new setup or component tolerances.
+
+![Power changes and LED disagreements for the simulated analog and ADC stages](images/afe_comparison.png)
+
+### Threshold and timing choices
+
+On the original EEG, leave-one-subject-out testing gave 67.70% balanced accuracy for equal ON and OFF delays and 69.70% for immediate shutoff. We retained immediate shutoff. An exploratory two-second moving average reached 70.36% without additional persistence. The integrated controller uses the exponential power estimate directly.
+
+In simulated acquisition, raising the threshold from 199.5 to 600 µV² improved S001’s balanced accuracy from 80.80% to 98.86%. Across the cohort it fell from 69.73% to 63.24%. At 600 µV² the LED was on during only 28.83% of eyes-closed time on average. This motivated personal calibration.
+
+![S001 at two thresholds with the recording labels and LED state strips](images/thresholds_S001.png)
+
+### Calibration duration
+
+We used the first 1–30 seconds per condition to calculate each subject’s geometric mean threshold. Five seconds scored highest on the remaining data at 78.45%, compared with 69.57% for a fixed 199.5 µV² threshold on the same samples. On the shared segment from 30 seconds onward, five seconds scored 76.50% and ten seconds scored 76.32%. We chose the shorter routine. This comparison included all subjects before introducing a retry rule.
+
+![Calibration length, common evaluation window, threshold distribution and per-subject changes](images/calibration_duration.png)
+
+[Duration sweep results](../results/duration.csv)
+
+### Settling and validation
+
+The [settling study](../pythondev/test_calibration.py) varied the wait before each five-second measurement from zero to five seconds. All settings used the same evaluation interval beginning at second ten. With no validation, balanced accuracy was 78.2% at zero wait and 77.5% at one second. We chose one second to allow a response to each cue. Response time still needs testing.
+
+With that wait, a minimum closed/open ratio of 1.25 accepted 88 subjects and gave 80.47% balanced accuracy among them. A ratio of 1.5 accepted 84 with 80.4% accuracy. We retained 1.25. Only six subjects saw a threshold drop over 10% when the strongest open-eye second was omitted in a sensitivity check. The deployed algorithm should retain all five seconds. High power alone cannot identify a blink.
+
+![Settling time, validation pass counts, power ratios and brief LED events](images/settling.png)
+
+[Settling and validation results](../results/settling.csv)
+
+## Four-class desktop integration
+
+The [C++ runner](../pythondev/eye_pipeline_runner.cpp) processed all 109 recording pairs. It used the first six seconds of each run for settling and calibration, then evaluated every remaining sample for the 88 accepted subjects. This earlier start explains the difference from the settling study. The 21 retries were left unscored. We have no second calibration attempt for these subjects.
+
+The controller agreed with the independent Python reference on all 1,548,160 scored LED decisions. Mean balanced accuracy against the recording labels was 80.73%, with a median of 83.16%. S001’s threshold was 583.49 µV² and its balanced accuracy was 98.86%. Of 406 R01 activations across accepted subjects, 288 lasted at most one second. A short activation may be useful for interaction, but none can be confirmed as a blink from the labels.
+
+![Compiled controller timelines, calibration retries and distribution of balanced accuracy](images/eye_pipeline.png)
+
+[Per-subject results](../results/subjects.csv) · [Reproduce the tests](../pythondev/README.md)
 
 ## Before hardware deployment
 
