@@ -3,3 +3,4 @@ numpy
 matplotlib
 scipy
 reportlab
+pyserial>=3.5
