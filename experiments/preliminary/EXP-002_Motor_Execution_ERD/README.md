@@ -1,6 +1,31 @@
 # EXP-002: Motor Execution ERD
 
-**Status** — Planning complete. S001 annotations checked. Signal analysis pending.
+**Status** — Analysis complete for S001. [Read the 12-page report](docs/EXP-002_Motor_Execution_ERD.pdf) or [review the conclusions](docs/conclusions.md).
+
+The planned mean central percentage change was −9.37% for left mu, +11.90% for right mu, +2.54% for left beta and −3.76% for right beta. Left mu favored C4 in all three runs. Right mu did not consistently favor C3. These data do not establish reliable directional control.
+
+## Results
+
+- [Resting baseline](docs/baseline.md) and [time-frequency review](docs/time_frequency.md)
+- [Trial distributions](results/figures/11_trials.png), [scalp maps](results/figures/12_scalp.png) and [influential pairs](results/figures/13_influence.png)
+- [Trial power by site](results/trial_power.csv), [central and regional trial estimates](results/trial_erd.csv) and [run means by channel](results/site_means.csv)
+- [Screening ledger](results/screening.csv) and [primary and sensitivity results](results/summary.csv). The strict scalp screen leaves no R03 left trials. Undefined three-run estimates appear as nan.
+
+## Review the epochs
+
+Start with the [observations and six figures](docs/observations.md). The [epoch ledger](results/epochs.csv) lists zero-based sample bounds with exclusive stops. On T0 rows, hand identifies the upcoming cue. The [inspection record](results/inspection.json) includes checksums, software versions and reconstruction checks.
+
+Run from the repository root with the project environment active.
+
+```powershell
+python experiments/preliminary/EXP-002_Motor_Execution_ERD/src/run_experiment.py
+python experiments/preliminary/EXP-002_Motor_Execution_ERD/src/baseline.py
+python experiments/preliminary/EXP-002_Motor_Execution_ERD/src/time_frequency.py
+python experiments/preliminary/EXP-002_Motor_Execution_ERD/src/erd.py
+python experiments/preliminary/EXP-002_Motor_Execution_ERD/src/report.py
+```
+
+The [configuration](config/experiment.json) pins the three EDF inputs. Each [data](data/) archive stores unfiltered rest_uV (15 × 64 × 672) and movement_uV (15 × 64 × 656) in pair, channel, sample order at 160 Hz. Array index 0 corresponds to pair 1. Channels are uppercase. The archives also contain movement labels and run-relative rest, cue and stop sample indices. No baseline subtraction, filtering, rereferencing or rejection has been applied.
 
 ## What we want to learn
 
@@ -66,11 +91,11 @@ Judge mu and beta separately. Report disagreements across runs and hands. This s
 
 ## Completion checklist
 
-- [ ] Extract paired rest and movement epochs and reconcile retained counts.
-- [ ] Generate time-frequency plots for both hands and all three central sites.
-- [ ] Report absolute powers and signed mu and beta ERD by run and hand.
-- [ ] Compare contralateral and ipsilateral responses and produce scalp maps.
-- [ ] Document artifact review, exclusions and baseline sensitivity.
-- [ ] Record findings, limitations and the recommended next experiment.
+- [x] Extract paired rest and movement epochs and reconcile retained counts.
+- [x] Generate time-frequency plots for both hands and all three central sites.
+- [x] Report absolute powers and signed mu and beta ERD by run and hand.
+- [x] Compare contralateral and ipsilateral responses and produce scalp maps.
+- [x] Document artifact review, exclusions and baseline sensitivity.
+- [x] Record findings, limitations and the recommended next experiment.
 
-Follow EXP-001’s layout here with parameters in `config/`, analysis and entry point in `src/`, tables and figures in `results/` and observations and conclusions in `docs/`. Record software versions, code revision and reproduction commands with the results. Keep raw recordings in the shared dataset.
+The report narrative is specific to the reviewed S001 results. Reassess it before using changed inputs or parameters.

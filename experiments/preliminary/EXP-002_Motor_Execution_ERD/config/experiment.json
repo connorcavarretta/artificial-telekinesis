@@ -1,0 +1,30 @@
+{
+  "electrodes": [
+    "C3",
+    "Cz",
+    "C4"
+  ],
+  "subject": "S001",
+  "counts": {
+    "R07": [
+      8,
+      7
+    ],
+    "R03": [
+      8,
+      7
+    ],
+    "R11": [
+      7,
+      8
+    ]
+  },
+  "sha256": {
+    "R07": "6320a941815eb7a0bc632e32c07c88b6e2281a0e2f177e8f49e2d0a16231145c",
+    "R03": "3427c8d01bff1380bc9ab9f27a35ece2af5dfadf3e291bbc05eb66e4dadbfe2e",
+    "R11": "d5296b9232b0ad88b7022155cbcde618df44d4b0db046ce3bec54f8f8644207a"
+  },
+  "sampling_hz": 160,
+  "baseline_s": {"primary": [-3, -1], "shifted": [-2.5, -0.5]},
+  "bins_hz_inclusive": {"mu": [8, 12], "beta": [13, 30], "high": [35, 55]}
+}
